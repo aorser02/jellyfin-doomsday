@@ -183,6 +183,7 @@
     { "key": "wonder-man", "tmdb": 198178, "imdb": "tt21066182", "tvdb": 428629, "type": "tv", "seasons": [1], "title": "Wonder Man", "year": 2026, "group": "Phase Six",
       "introduces": [{ "name": "Wonder Man", "actor": "Yahya Abdul-Mateen II" }] },
     { "key": "daredevil-born-again-s2", "tmdb": 202555, "imdb": "tt18923754", "tvdb": 422712, "type": "tv", "seasons": [2], "title": "Daredevil: Born Again (Season 2)", "year": 2026, "group": "Phase Six" },
+    { "key": "daredevil-born-again-s3", "tmdb": 202555, "imdb": "tt18923754", "tvdb": 422712, "type": "tv", "seasons": [3], "title": "Daredevil: Born Again (Season 3)", "year": 2027, "group": "Phase Six" },
     { "key": "punisher-one-last-kill", "tmdb": 1439930, "imdb": "tt36042156", "type": "movie", "title": "The Punisher: One Last Kill", "year": 2026, "group": "Phase Six" },
     { "key": "brand-new-day", "tmdb": 969681, "imdb": "tt22084616", "type": "movie", "title": "Spider-Man: Brand New Day", "year": 2026, "group": "Phase Six" },
     { "key": "visionquest", "tmdb": 213375, "imdb": "tt23112594", "tvdb": 426606, "type": "tv", "seasons": [1], "title": "VisionQuest", "year": 2026, "group": "Phase Six",
@@ -212,7 +213,7 @@
         "quantumania", "guardians-3", "secret-invasion", "i-am-groot-s2", "loki-s2", "the-marvels", "what-if-s2", "echo",
         "deadpool-wolverine", "agatha", "what-if-s3", "brave-new-world", "daredevil-born-again-s1", "thunderbolts",
         "ironheart", "fantastic-four", "eyes-of-wakanda", "marvel-zombies", "wonder-man", "daredevil-born-again-s2",
-        "punisher-one-last-kill", "brand-new-day", "visionquest", "doomsday"
+        "punisher-one-last-kill", "brand-new-day", "visionquest", "doomsday", "daredevil-born-again-s3"
       ]
     },
     "chronological": {
@@ -234,7 +235,7 @@
         "echo", "she-hulk", "ms-marvel", "love-and-thunder", "werewolf-by-night", "guardians-holiday-special",
         "quantumania", "guardians-3", "secret-invasion", "the-marvels", "loki-s2", "deadpool-wolverine",
         "agatha", "brave-new-world", "daredevil-born-again-s1", "thunderbolts", "ironheart", "wonder-man",
-        "punisher-one-last-kill", "daredevil-born-again-s2", "brand-new-day", "visionquest", "fantastic-four", "doomsday"
+        "punisher-one-last-kill", "daredevil-born-again-s2", "brand-new-day", "visionquest", "daredevil-born-again-s3", "fantastic-four", "doomsday"
       ]
     },
     "essentials": {
