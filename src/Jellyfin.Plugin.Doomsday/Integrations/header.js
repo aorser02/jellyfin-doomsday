@@ -204,9 +204,16 @@
     BUTTONS.forEach(function (b, i) {
       var a = links[i];
       if (!a) {
-        a = document.createElement('a');
+        // A copy of Home's own entry, so spacing and hover match the theme, with our icon and label.
+        a = after ? after.cloneNode(true) : document.createElement('a');
         a.className = 'navMenuOption doomsdayDrawerLink';
+        a.removeAttribute('id');
+        a.removeAttribute('data-itemid');
         a.innerHTML = '<span class="material-icons navMenuOptionIcon" aria-hidden="true">play_circle</span><span class="navMenuOptionText"></span>';
+        if (after) {
+          var icon = after.querySelector('.navMenuOptionIcon');
+          if (icon) a.querySelector('.navMenuOptionIcon').className = icon.className.replace(/\b(home|play_circle)\b/g, '').trim();
+        }
         a.querySelector('.navMenuOptionText').textContent = b.label;
         a.addEventListener('click', function () { open(b); });
         if (after && after.parentNode) after.parentNode.insertBefore(a, after.nextSibling);
