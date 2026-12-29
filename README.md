@@ -51,7 +51,7 @@ Marvel Cinematic Universe · Star Wars · Star Trek · Middle-earth · Harry Pot
     <td rowspan="2"><img src="docs/media/mobile.jpg" alt="The map on a phone"></td>
   </tr>
   <tr>
-    <td><img src="docs/media/finale.jpg" alt="The Avengers: Doomsday finale, with Doctor Doom on his throne"></td>
+    <td><img src="docs/media/finale.jpg" alt="The Avengers: Secret Wars finale, with God Emperor Doom on his throne"></td>
   </tr>
 </table>
 
