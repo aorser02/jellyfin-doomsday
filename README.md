@@ -25,13 +25,13 @@ Or build your own franchise from your library, down to single episodes.
 - 🗺️ **Road maps**: 33 franchises, from the MCU to Middle-earth, many added by the community.
 - 🧱 **Build your own**: Not just premade franchises. Turn any movies, shows or collections in your library into a franchise with its own road map.
 - ✂️ **Split seasons by episode**: Cut a season at any episode, so half a season plays before a crossover and the rest after it, or interleave two shows episode by episode.
-- 🧭 **Real watch orders**: Release, story order, and fan favourites like the *Machete order* and *Road to Doomsday*.
+- 🧭 **Real watch orders**: Release, story order, and fan favourites like the *Machete order* and *Road to Secret Wars*.
 - ✅ **Your progress**: From Jellyfin's watch history, plus titles you saw elsewhere.
 - 🦸 **Character debuts**: Who shows up first in every chapter.
 - 🎞️ **Playlists and collections**: In route order, with their own covers.
 - 📨 **Seerr requests**: Request what you're missing, if your admin connects Seerr.
 - ✏️ **Your own order**: Drag, skip and add titles.
-- ⏳ **A countdown**: To *Avengers: Doomsday*.
+- ⏳ **A countdown**: To *Avengers: Secret Wars*.
 
 <details>
 <summary><b>All 33 franchises</b></summary>
@@ -51,7 +51,7 @@ Marvel Cinematic Universe · Star Wars · Star Trek · Middle-earth · Harry Pot
     <td rowspan="2"><img src="docs/media/mobile.jpg" alt="The map on a phone"></td>
   </tr>
   <tr>
-    <td><img src="docs/media/finale.jpg" alt="The Avengers: Doomsday finale, with Doctor Doom on his throne"></td>
+    <td><img src="docs/media/finale.jpg" alt="The Avengers: Secret Wars finale, with God Emperor Doom on his throne"></td>
   </tr>
 </table>
 
