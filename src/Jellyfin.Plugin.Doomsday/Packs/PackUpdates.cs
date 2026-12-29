@@ -146,6 +146,17 @@ public sealed partial class PackUpdates
         return new PackUpdateResult(added, updated, failed);
     }
 
+    /// <summary>Fetches a pack file someone links to, for an import.</summary>
+    /// <param name="url">An http or https link.</param>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>The file.</returns>
+    public async Task<byte[]> FetchAsync(string url, CancellationToken ct)
+    {
+        using var client = _http();
+        client.Timeout = TimeSpan.FromSeconds(30);
+        return await GetBytesAsync(client, url, MaxPackBytes, ct).ConfigureAwait(false);
+    }
+
     /// <summary>
     /// Reads a pack file and checks it. An emblem this version of the plugin doesn't ship is fetched
     /// from the site and stored like an uploaded one; failing that, the pack gets Doomsday's mask.

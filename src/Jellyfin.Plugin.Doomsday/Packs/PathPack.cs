@@ -28,7 +28,15 @@ public sealed record PathPack
     public required IReadOnlyList<PathNode> Nodes { get; init; }
 
     public required IReadOnlyDictionary<string, PathRoute> Routes { get; init; }
+
+    /// <summary>Gets where a franchise imported on this server came from, so it can be fetched again; null otherwise.</summary>
+    public PackSource? Source { get; init; }
 }
+
+/// <summary>Where an imported pack came from.</summary>
+/// <param name="Url">The link it was imported from; null for a file, which can't be fetched again.</param>
+/// <param name="Sha256">The SHA-256 of what was imported, to tell when the link has something new.</param>
+public sealed record PackSource(string? Url, string Sha256);
 
 /// <summary>One title on the map. A TV node can cover specific seasons, or part of one season.</summary>
 public sealed record PathNode
