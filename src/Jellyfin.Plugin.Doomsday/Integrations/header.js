@@ -157,6 +157,7 @@
     });
     own.forEach(function (a, i) {
       var b = BUTTONS[i];
+      if (!b) return;
       a.href = href(b);
       var active = onPage && !!b.pack && b.pack === current;
       packActive = packActive || active;
@@ -164,7 +165,7 @@
     });
     // The main button lights up when the page is open on a franchise without its own button.
     own.forEach(function (a, i) {
-      if (!BUTTONS[i].pack) a.classList.toggle('active', onPage && !packActive);
+      if (BUTTONS[i] && !BUTTONS[i].pack) a.classList.toggle('active', onPage && !packActive);
     });
   }
 
