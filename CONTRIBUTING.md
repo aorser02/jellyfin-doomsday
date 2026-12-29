@@ -8,6 +8,7 @@ Small, focused PRs are easiest to review.
   - Routes: `release` and `chronological` (leave `chronological` out if it would be the same as release order), plus a third only if fans really use it (give it a short `tagline`).
   - Emblem: pick an icon on [game-icons.net](https://game-icons.net) and run `scripts/emblem.sh <artist>/<icon>`, or leave it out for Doomsday's mask. No studio logos.
   - Run `dotnet test` and check it on `dev/up.sh`. CI draws the covers; `scripts/covers.sh <id>` previews them.
+- **Sharing a pack without a PR:** host the JSON file anywhere (a gist's raw link works), and admins can add it with *Import a pack*.
 - **Code:** follow *Develop* in the [README](README.md); `npm run check` (in `web/`) and `dotnet test` must pass.
 - **Commits:** [conventional commits](https://www.conventionalcommits.org/).
 - **Bugs and ideas:** open an issue with your Jellyfin version.
