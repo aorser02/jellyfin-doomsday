@@ -6,7 +6,8 @@ namespace Jellyfin.Plugin.Doomsday.Packs;
 /// <summary>
 /// Franchises an admin built on this server from titles in its library. They're ordinary packs,
 /// so the map, progress, playlists and collections work the same as for the curated ones. Kept in
-/// one small JSON file in the plugin's data folder.
+/// one small JSON file in the plugin's data folder, which is read again whenever it changes on disk,
+/// so a hand edit shows up without a restart.
 /// </summary>
 public sealed class LocalPacks
 {
@@ -19,6 +20,7 @@ public sealed class LocalPacks
     private readonly string? _path;
     private readonly object _lock = new();
     private Dictionary<string, PathPack>? _packs;
+    private DateTime _stamp;
 
     public LocalPacks(ILogger<LocalPacks> logger)
         : this(logger, Plugin.Instance is { } plugin ? Path.Combine(plugin.DataFolderPath, "local-franchises.json") : null)
@@ -104,12 +106,14 @@ public sealed class LocalPacks
 
     private Dictionary<string, PathPack> Load()
     {
-        if (_packs is not null)
+        var stamp = Stamp();
+        if (_packs is not null && stamp == _stamp)
         {
             return _packs;
         }
 
         _packs = new Dictionary<string, PathPack>(StringComparer.OrdinalIgnoreCase);
+        _stamp = stamp;
         if (_path is null || !File.Exists(_path))
         {
             return _packs;
@@ -150,5 +154,9 @@ public sealed class LocalPacks
         var temp = _path + ".tmp";
         File.WriteAllText(temp, JsonSerializer.Serialize(all.Values.OrderBy(p => p.Id, StringComparer.Ordinal).ToList()));
         File.Move(temp, _path, overwrite: true);
+        _stamp = Stamp();
     }
+
+    /// <summary>When the file last changed, so an edit made outside the plugin is picked up.</summary>
+    private DateTime Stamp() => _path is not null && File.Exists(_path) ? File.GetLastWriteTimeUtc(_path) : DateTime.MinValue;
 }

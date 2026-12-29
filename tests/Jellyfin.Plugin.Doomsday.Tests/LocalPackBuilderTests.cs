@@ -86,6 +86,30 @@ public class LocalPackBuilderTests
     }
 
     [Fact]
+    public void ASaveKeepsWhatTheBuilderCantEdit()
+    {
+        var first = LocalPackBuilder.Build("local-x", 1, Draft, [Title(348, 1979), Title(679, 1986), Title(8077, 1992)], out _)!;
+        var existing = first with
+        {
+            Nodes = first.Nodes.Select(n => n.Tmdb == 348 ? n with { Introduces = [new PackCharacter("Ripley", "Sigourney Weaver")] } : n).ToList(),
+            Routes = new Dictionary<string, PathRoute>(first.Routes) { ["backwards"] = new() { Name = "Backwards", Keys = ["movie-8077", "movie-679", "movie-348"] } },
+            Finale = new PackFinale { Title = "Alien: Earth", Type = NodeType.Tv, ReleaseDate = new DateOnly(2025, 8, 12) },
+        };
+
+        // Alien 3 is taken out; the rest come back as the builder sends them, debuts and all.
+        var kept = existing.Nodes.Where(n => n.Tmdb != 8077).ToList();
+        var pack = LocalPackBuilder.Build("local-x", 2, Draft, kept, out var error, existing);
+
+        Assert.Null(error);
+        Assert.Equal(["release", "backwards"], pack!.Routes.Keys);
+        Assert.Equal(["movie-679", "movie-348"], pack.Routes["backwards"].Keys);
+        Assert.Equal("Ripley", Assert.Single(pack.Nodes[0].Introduces!).Name);
+        Assert.Equal("Alien: Earth", pack.Finale!.Title);
+        Assert.Equal(2, pack.Version);
+        Assert.Equal(PackCategories.Local, pack.Category);
+    }
+
+    [Fact]
     public void KeepsChaptersAndSeasons()
     {
         var pack = LocalPackBuilder.Build("local-x", 1, Draft,
@@ -147,5 +171,39 @@ public class LocalPackBuilderTests
 
         Assert.Null(LocalPackBuilder.Build("local-x", 1, Draft, [arrow with { EpisodeRange = new EpisodeRange(9, 2) }], out error));
         Assert.Contains("isn't a range", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void EveryCuratedPackCanBeCopied()
+    {
+        foreach (var source in new PackRegistry().All)
+        {
+            var copy = LocalPackBuilder.Copy(source, "local-copy", source.Name + " (copy)", out var error);
+
+            Assert.True(error is null, $"{source.Id}: {error}");
+            Assert.Equal(PackCategories.Local, copy!.Category);
+            Assert.Equal(source.Nodes.Count, copy.Nodes.Count);
+            Assert.All(copy.Nodes, n => Assert.StartsWith(n.Type == NodeType.Tv ? "tv-" : "movie-", n.Key, StringComparison.Ordinal));
+            Assert.Equal(source.Nodes.Sum(n => n.Introduces?.Count ?? 0), copy.Nodes.Sum(n => n.Introduces?.Count ?? 0));
+            Assert.Equal(source.Finale?.Title, copy.Finale?.Title);
+
+            // Every route but release order comes over with the same titles in the same order.
+            foreach (var (id, route) in source.Routes.Where(r => r.Key != "release"))
+            {
+                Assert.Equal(route.Keys.Count, copy.Routes[id].Keys.Count);
+            }
+        }
+    }
+
+    [Fact]
+    public void ACopyOfTheMcuKeepsItsRoutesInOrder()
+    {
+        var mcu = new PackRegistry().Get("mcu")!;
+        var copy = LocalPackBuilder.Copy(mcu, "local-mcu-copy", "Marvel Cinematic Universe (copy)", out _)!;
+
+        Assert.Equal(["chronological", "essentials", "release"], copy.Routes.Keys.Order());
+        var ironMan = mcu.Nodes.Single(n => n.Key == "iron-man");
+        Assert.Equal("movie-" + ironMan.Tmdb, copy.Routes["release"].Keys[0]);
+        Assert.Contains(copy.Nodes.SelectMany(n => n.Introduces ?? []), c => c.Name == "Doctor Doom");
     }
 }

@@ -89,6 +89,25 @@ public partial class DoomsdayController
     public ActionResult<LocalFranchiseSaved> UpdateFranchise([FromRoute] string packId, [FromBody] LocalFranchiseRequest request) =>
         _packs.IsLocal(packId) ? SaveFranchise(packId, request) : NotFound();
 
+    /// <summary>Copies any franchise, curated or built here, into a new one built on this server to change freely.</summary>
+    /// <param name="packId">The franchise to copy.</param>
+    /// <returns>The copy's id.</returns>
+    [HttpPost("api/admin/franchises/{packId}/copy")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public ActionResult<LocalFranchiseSaved> CopyFranchise([FromRoute] string packId)
+    {
+        if (CurrentUser() is not { } user)
+        {
+            return Unauthorized();
+        }
+
+        var pack = _local.Copy(user, packId, out var error);
+        return pack is null ? BadRequest(error) : new LocalFranchiseSaved(pack.Id);
+    }
+
     /// <summary>Deletes a franchise built on this server. Curated ones can only be hidden.</summary>
     /// <param name="packId">Its id.</param>
     /// <returns>No content.</returns>

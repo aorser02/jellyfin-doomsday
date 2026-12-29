@@ -100,6 +100,10 @@ A show can cover chosen seasons, and **Split after** cuts a season at any episod
 
 <img src="docs/media/split-season.jpg" alt="Building an Arrowverse franchise: Arrow season 3 and The Flash season 1 each split at episode 8 and interleaved" width="100%">
 
+Click a title's name to rename it, say to give each part of *Doctor Who* its serial's name. To start from a premade franchise instead, open it and choose **Make a copy**: the copy keeps its routes, debuts and finale, and you can change anything in it.
+
+Franchises built here live in `local-franchises.json` in the plugin's data folder. Hand edits to that file show up without a restart.
+
 ## Develop
 
 Node 22+, Docker, and the .NET 10 SDK (or Docker).
