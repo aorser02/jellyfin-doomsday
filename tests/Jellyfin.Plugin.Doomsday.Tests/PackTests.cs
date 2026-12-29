@@ -18,11 +18,11 @@ public class PackTests
     }
 
     [Fact]
-    public void McuPackHasTheThreeRoutes()
+    public void McuPackHasItsRoutes()
     {
         var mcu = Registry.Get("mcu");
         Assert.NotNull(mcu);
-        Assert.Equal(["chronological", "essentials", "release"], mcu.Routes.Keys.Order());
+        Assert.Equal(["chronological", "essentials", "narrative", "narrative-core", "release"], mcu.Routes.Keys.Order());
         Assert.Equal(new DateOnly(2027, 12, 17), mcu.Finale!.ReleaseDate);
     }
 
@@ -33,6 +33,19 @@ public class PackTests
         var all = mcu.Nodes.Select(n => n.Key).Order().ToList();
         Assert.Equal(all, mcu.Routes["release"].Keys.Order());
         Assert.Equal(all, mcu.Routes["chronological"].Keys.Order());
+    }
+
+    [Fact]
+    public void NarrativeRoutesUseEachTitleOnceAndCoreIsASubset()
+    {
+        var mcu = Registry.Get("mcu")!;
+        var nodes = mcu.Nodes.Select(n => n.Key).ToHashSet();
+        var narrative = mcu.Routes["narrative"].Keys;
+        var core = mcu.Routes["narrative-core"].Keys;
+        Assert.Equal(narrative.Count, narrative.Distinct().Count());
+        Assert.Equal(core.Count, core.Distinct().Count());
+        Assert.All(narrative, k => Assert.Contains(k, nodes));
+        Assert.All(core, k => Assert.Contains(k, narrative));
     }
 
     [Fact]
