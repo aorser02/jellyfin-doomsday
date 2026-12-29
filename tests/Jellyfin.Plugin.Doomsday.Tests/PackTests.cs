@@ -228,7 +228,8 @@ public class PackTests
         Assert.Equal("guardians", DebutOf("Thanos"));
         Assert.Equal("what-if-s2", DebutOf("Kahhori"));
         Assert.Equal("visionquest", DebutOf("Jocasta"));
-        Assert.Contains(mcu.Finale!.Introduces!, c => c.Name == "Doctor Doom");
+        Assert.Equal("doomsday", DebutOf("Doctor Doom"));
+        Assert.Equal("doomsday", DebutOf("Magneto"));
     }
 
     [Theory]
@@ -251,7 +252,8 @@ public class PackTests
     {
         var mcu = Registry.Get("mcu")!;
         Assert.True(Registry.HasTmdbImage(mcu.Finale!.Backdrop!));
-        Assert.True(Registry.HasTmdbImage(mcu.Finale.Introduces!.Single(c => c.Name == "Doctor Doom").Image!));
+        var doom = mcu.Nodes.Single(n => n.Key == "doomsday").Introduces!.Single(c => c.Name == "Doctor Doom");
+        Assert.True(Registry.HasTmdbImage(doom.Image!));
         Assert.False(Registry.HasTmdbImage("aaaaaaaaaaaaaaaa.jpg"));
     }
 

@@ -12,8 +12,7 @@
     "tmdb": 1003596,
     "type": "movie",
     "releaseDate": "2026-12-18",
-    "backdrop": "YFQKidKvY63lgYI2GQNGC3QTvz.jpg",
-    "introduces": [{ "name": "Doctor Doom", "actor": "Robert Downey Jr.", "image": "i4KbnnO2trctVL0e1XAAGT0cqc7.jpg" }]
+    "backdrop": "YFQKidKvY63lgYI2GQNGC3QTvz.jpg"
   },
   "nodes": [
     { "key": "iron-man", "tmdb": 1726, "imdb": "tt0371746", "type": "movie", "title": "Iron Man", "year": 2008, "group": "Phase One",
@@ -187,7 +186,9 @@
     { "key": "punisher-one-last-kill", "tmdb": 1439930, "imdb": "tt36042156", "type": "movie", "title": "The Punisher: One Last Kill", "year": 2026, "group": "Phase Six" },
     { "key": "brand-new-day", "tmdb": 969681, "imdb": "tt22084616", "type": "movie", "title": "Spider-Man: Brand New Day", "year": 2026, "group": "Phase Six" },
     { "key": "visionquest", "tmdb": 213375, "imdb": "tt23112594", "tvdb": 426606, "type": "tv", "seasons": [1], "title": "VisionQuest", "year": 2026, "group": "Phase Six",
-      "introduces": [{ "name": "Jocasta", "actor": "T'Nia Miller" }, { "name": "Paladin", "actor": "Todd Stashwick" }] }
+      "introduces": [{ "name": "Jocasta", "actor": "T'Nia Miller" }, { "name": "Paladin", "actor": "Todd Stashwick" }] },
+    { "key": "doomsday", "tmdb": 1003596, "imdb": "tt21357150", "type": "movie", "title": "Avengers: Doomsday", "year": 2026, "group": "Phase Six",
+      "introduces": [{ "name": "Doctor Doom", "actor": "Robert Downey Jr.", "image": "i4KbnnO2trctVL0e1XAAGT0cqc7.jpg" }, { "name": "Magneto", "actor": "Ian McKellen" }, { "name": "Cyclops", "actor": "James Marsden" }, { "name": "Mystique", "actor": "Rebecca Romijn" }, { "name": "Nightcrawler", "actor": "Alan Cumming" }] }
   ],
   "routes": {
     "release": {
@@ -211,7 +212,7 @@
         "quantumania", "guardians-3", "secret-invasion", "i-am-groot-s2", "loki-s2", "the-marvels", "what-if-s2", "echo",
         "deadpool-wolverine", "agatha", "what-if-s3", "brave-new-world", "daredevil-born-again-s1", "thunderbolts",
         "ironheart", "fantastic-four", "eyes-of-wakanda", "marvel-zombies", "wonder-man", "daredevil-born-again-s2",
-        "punisher-one-last-kill", "brand-new-day", "visionquest"
+        "punisher-one-last-kill", "brand-new-day", "visionquest", "doomsday"
       ]
     },
     "chronological": {
@@ -233,7 +234,7 @@
         "echo", "she-hulk", "ms-marvel", "love-and-thunder", "werewolf-by-night", "guardians-holiday-special",
         "quantumania", "guardians-3", "secret-invasion", "the-marvels", "loki-s2", "deadpool-wolverine",
         "agatha", "brave-new-world", "daredevil-born-again-s1", "thunderbolts", "ironheart", "wonder-man",
-        "punisher-one-last-kill", "daredevil-born-again-s2", "brand-new-day", "visionquest", "fantastic-four"
+        "punisher-one-last-kill", "daredevil-born-again-s2", "brand-new-day", "visionquest", "fantastic-four", "doomsday"
       ]
     },
     "essentials": {
