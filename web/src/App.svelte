@@ -244,6 +244,25 @@
     phase = 'ready';
   }
 
+  /** Fetches new and changed packs, then shows them in the picker. */
+  async function checkPacks(): Promise<string> {
+    const token = session!.token;
+    const r = await api.checkPacks(token);
+    packs = await api.packs(token);
+    const said = [
+      r.Added.length ? `Added ${r.Added.join(', ')}.` : '',
+      r.Updated.length ? `Updated ${r.Updated.join(', ')}.` : '',
+      r.Failed.length ? `Couldn’t get ${r.Failed.join(', ')}.` : '',
+    ].filter(Boolean);
+    return said.length ? said.join(' ') : 'Every pack is up to date.';
+  }
+
+  /** Imports a pack file and opens it, like a franchise just built. */
+  async function importPack(from: { Url?: string; Json?: string }) {
+    const { Id } = await api.importPack(session!.token, from);
+    await afterBuild(Id);
+  }
+
   /** Copies the open franchise into one built on this server and opens the builder on the copy. */
   let copying = $state(false);
   async function copyFranchise() {
@@ -371,6 +390,8 @@
       onsave={saveChoice}
       oncancel={editing ? () => (editing = false) : undefined}
       onbuild={isAdmin ? () => (building = { pack: null }) : undefined}
+      oncheck={isAdmin ? checkPacks : undefined}
+      onimport={isAdmin ? importPack : undefined}
     />
   {:else if phase === 'loading' || !path || !pack}
     <section class="message" aria-busy="true">

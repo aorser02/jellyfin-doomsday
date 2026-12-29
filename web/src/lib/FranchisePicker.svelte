@@ -11,6 +11,8 @@
     onsave,
     oncancel,
     onbuild,
+    oncheck,
+    onimport,
   }: {
     packs: PackSummary[];
     /** Owned title counts by pack id; null while they load. */
@@ -21,7 +23,48 @@
     oncancel?: () => void;
     /** Opens the franchise builder; admins only. */
     onbuild?: () => void;
+    /** Fetches new and changed packs; resolves to what happened, in words. Admins only. */
+    oncheck?: () => Promise<string>;
+    /** Imports a pack file from a link or its text. Admins only. */
+    onimport?: (from: { Url?: string; Json?: string }) => Promise<void>;
   } = $props();
+
+  let checking = $state(false);
+  let importing = $state(false);
+  let importUrl = $state('');
+  let note = $state<string | null>(null);
+
+  async function check() {
+    if (!oncheck || checking) return;
+    checking = true;
+    note = null;
+    try {
+      note = await oncheck();
+    } catch (e) {
+      note = e instanceof Error ? e.message : 'Couldn’t check for new packs.';
+    } finally {
+      checking = false;
+    }
+  }
+
+  async function importFrom(from: { Url?: string; Json?: string }) {
+    if (!onimport || busy) return;
+    busy = true;
+    note = null;
+    try {
+      await onimport(from);
+    } catch (e) {
+      note = e instanceof Error ? e.message : 'Couldn’t import that pack.';
+      busy = false;
+    }
+  }
+
+  async function importFile(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) await importFrom({ Json: await file.text() });
+  }
 
   function initial(): string[] {
     if (chosen?.length) return chosen;
@@ -90,6 +133,29 @@
         <span class="own">Make a franchise from titles in your library. Everyone on the server can pick it.</span>
       </span>
     </button>
+  {/if}
+
+  {#if oncheck || onimport}
+    <div class="packtools">
+      {#if oncheck}
+        <button type="button" class="link" onclick={check} disabled={checking}>{checking ? 'Checking…' : 'Check for new packs'}</button>
+      {/if}
+      {#if onimport}
+        <button type="button" class="link" aria-expanded={importing} onclick={() => (importing = !importing)}>Import a pack</button>
+      {/if}
+      {#if note}<span class="note" role="status">{note}</span>{/if}
+    </div>
+    {#if importing && onimport}
+      <form class="import" onsubmit={(e) => { e.preventDefault(); if (importUrl.trim()) importFrom({ Url: importUrl.trim() }); }}>
+        <input type="url" bind:value={importUrl} placeholder="Link to a pack file (.json)" aria-label="Link to a pack file" />
+        <button type="submit" class="btn compact" disabled={busy || !importUrl.trim()}>Import</button>
+        <label class="link file">
+          or upload a file
+          <input type="file" accept=".json,application/json" onchange={importFile} disabled={busy} />
+        </label>
+      </form>
+      <p class="importhint">Someone else’s pack, or one exported from another server. It shows up as made on this server, and a link is checked again with <i>Check for new packs</i>.</p>
+    {/if}
   {/if}
 
   {#each shelves as shelf (shelf.name)}
@@ -180,6 +246,67 @@
     background: var(--ink-3);
     font-size: 28px;
     line-height: 1;
+  }
+  .packtools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 18px;
+    margin: -12px 0 22px;
+  }
+  .link {
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .link:hover:not(:disabled) {
+    color: var(--fg);
+  }
+  .note {
+    color: var(--fg);
+    font-size: 14px;
+  }
+  .import {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 8px;
+  }
+  .import input[type='url'] {
+    flex: 1 1 260px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--ink-2);
+    color: var(--fg);
+    font: inherit;
+  }
+  .import input[type='url']:focus {
+    outline: none;
+    border-color: var(--fg);
+  }
+  .file {
+    position: relative;
+  }
+  .file input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .importhint {
+    margin: 0 0 24px;
+    color: var(--muted);
+    font-size: 13px;
   }
   .shelf + .shelf {
     margin-top: 26px;
