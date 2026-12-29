@@ -8,11 +8,11 @@
   "popularity": 100,
   "theme": { "accent": "#e62429", "emblem": "mask" },
   "finale": {
-    "title": "Avengers: Doomsday",
-    "tmdb": 1003596,
+    "title": "Avengers: Secret Wars",
+    "tmdb": 1003598,
     "type": "movie",
-    "releaseDate": "2026-12-18",
-    "backdrop": "YFQKidKvY63lgYI2GQNGC3QTvz.jpg"
+    "releaseDate": "2027-12-17",
+    "backdrop": "gD4cWfrSVvRQEourNSzwXbBCaLt.jpg"
   },
   "nodes": [
     { "key": "iron-man", "tmdb": 1726, "imdb": "tt0371746", "type": "movie", "title": "Iron Man", "year": 2008, "group": "Phase One",

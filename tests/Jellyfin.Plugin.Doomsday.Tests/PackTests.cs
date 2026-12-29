@@ -23,7 +23,7 @@ public class PackTests
         var mcu = Registry.Get("mcu");
         Assert.NotNull(mcu);
         Assert.Equal(["chronological", "essentials", "release"], mcu.Routes.Keys.Order());
-        Assert.Equal(new DateOnly(2026, 12, 18), mcu.Finale!.ReleaseDate);
+        Assert.Equal(new DateOnly(2027, 12, 17), mcu.Finale!.ReleaseDate);
     }
 
     [Fact]
