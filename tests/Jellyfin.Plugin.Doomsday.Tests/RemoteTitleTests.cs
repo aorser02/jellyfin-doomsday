@@ -35,4 +35,22 @@ public sealed class RemoteTitleTests
         Assert.Null(LocalFranchises.FromRemote(new RemoteTitle(type, tmdb, title, year), out var error));
         Assert.NotNull(error);
     }
+
+    [Fact]
+    public void ATitleCanBeGivenItsOwnName()
+    {
+        var show = new PathNode { Key = "tv-121-s7", Tmdb = 121, Type = NodeType.Tv, Seasons = [7], Title = "Doctor Who", Year = 1970 };
+
+        Assert.Equal("Spearhead from Space", LocalFranchises.Named(show, new LocalFranchiseTitle(null, show.Key, Title: "  Spearhead from Space ")).Title);
+        Assert.Equal("Doctor Who", LocalFranchises.Named(show, new LocalFranchiseTitle(null, show.Key, Title: " ")).Title);
+        Assert.Equal("Doctor Who", LocalFranchises.Named(show, new LocalFranchiseTitle(null, show.Key)).Title);
+    }
+
+    [Fact]
+    public void ANameTooLongIsRefused()
+    {
+        var node = new PathNode { Key = "movie-348", Tmdb = 348, Type = NodeType.Movie, Title = new string('A', LocalPackBuilder.MaxTitleLength + 1), Year = 1979 };
+        Assert.Null(LocalPackBuilder.Build("local-alien", 1, new LocalPackDraft("Alien", null, "#4a9a6a", null), [node], out var error));
+        Assert.StartsWith("Keep title names to 120 characters", error, StringComparison.Ordinal);
+    }
 }

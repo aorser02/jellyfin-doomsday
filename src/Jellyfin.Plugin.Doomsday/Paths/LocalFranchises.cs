@@ -17,7 +17,8 @@ namespace Jellyfin.Plugin.Doomsday.Paths;
 /// <param name="Seasons">For a show, the seasons this entry covers; empty or null for all of it.</param>
 /// <param name="EpisodeRange">For one season, the episodes this entry covers; null for all of it.</param>
 /// <param name="Remote">A title that isn't in the library, from a TMDB search; it shows as missing and can be requested.</param>
-public sealed record LocalFranchiseTitle(Guid? ItemId, string? Key, string? Group = null, IReadOnlyList<int>? Seasons = null, EpisodeRange? EpisodeRange = null, RemoteTitle? Remote = null);
+/// <param name="Title">The name to show for it, say a serial's own name for a part of a show; blank keeps its own.</param>
+public sealed record LocalFranchiseTitle(Guid? ItemId, string? Key, string? Group = null, IReadOnlyList<int>? Seasons = null, EpisodeRange? EpisodeRange = null, RemoteTitle? Remote = null, string? Title = null);
 
 /// <summary>A movie or show found on TMDB rather than in the library.</summary>
 /// <param name="Type">"movie" or "tv".</param>
@@ -188,7 +189,7 @@ public sealed class LocalFranchises
                 }
 
                 // The chapter, seasons and episodes come from the request, so moving a title or changing them sticks.
-                nodes.Add(Dated(user, node with { Group = title.Group, Seasons = title.Seasons, EpisodeRange = title.EpisodeRange }, title.ItemId));
+                nodes.Add(Named(Dated(user, node with { Group = title.Group, Seasons = title.Seasons, EpisodeRange = title.EpisodeRange }, title.ItemId), title));
                 continue;
             }
 
@@ -199,7 +200,7 @@ public sealed class LocalFranchises
                     return null;
                 }
 
-                nodes.Add(found with { Group = title.Group, Seasons = title.Seasons, EpisodeRange = title.EpisodeRange });
+                nodes.Add(Named(found with { Group = title.Group, Seasons = title.Seasons, EpisodeRange = title.EpisodeRange }, title));
                 continue;
             }
 
@@ -235,12 +236,16 @@ public sealed class LocalFranchises
                 return null;
             }
 
-            nodes.Add(Dated(user, one with { Group = title.Group, Seasons = title.Seasons, EpisodeRange = title.EpisodeRange }, item.Id));
+            nodes.Add(Named(Dated(user, one with { Group = title.Group, Seasons = title.Seasons, EpisodeRange = title.EpisodeRange }, item.Id), title));
         }
 
         error = null;
         return nodes;
     }
+
+    /// <summary>The name the admin gave a title, if any; otherwise the one it has.</summary>
+    internal static PathNode Named(PathNode node, LocalFranchiseTitle title) =>
+        string.IsNullOrWhiteSpace(title.Title) ? node : node with { Title = title.Title.Trim() };
 
     /// <summary>
     /// A show's entry is as old as its first season, so Arrow season 3 sits in 2014 rather than 2012,

@@ -34,6 +34,9 @@ public static class LocalPackBuilder
     /// <summary>The longest chapter name allowed.</summary>
     public const int MaxGroupLength = 40;
 
+    /// <summary>The longest name a title can be given.</summary>
+    public const int MaxTitleLength = 120;
+
     /// <summary>The key a title gets: stable across edits, so people's own orders and marks survive.</summary>
     /// <param name="type">Movie or TV.</param>
     /// <param name="tmdb">TMDB id.</param>
@@ -70,6 +73,7 @@ public static class LocalPackBuilder
             : shortName?.Length > MaxShortNameLength ? $"Keep the short name to {MaxShortNameLength} characters."
             : nodes.Count == 0 ? "Add at least one title."
             : nodes.Count > MaxTitles ? $"A franchise can hold up to {MaxTitles} titles."
+            : nodes.FirstOrDefault(n => n.Title.Length > MaxTitleLength) is { } longTitle ? $"Keep title names to {MaxTitleLength} characters ('{longTitle.Title[..30]}…')."
             : nodes.FirstOrDefault(n => n.Group?.Length > MaxGroupLength) is { } longGroup ? $"Keep chapter names to {MaxGroupLength} characters ('{longGroup.Group}')."
             : nodes.FirstOrDefault(n => n.Seasons is not null && n.Type != NodeType.Tv) is { } movie ? $"'{movie.Title}' is a movie; only shows have seasons."
             : nodes.FirstOrDefault(n => n.Seasons?.Any(x => x < 0) == true) is { } badSeason ? $"'{badSeason.Title}' has a season number below zero."
