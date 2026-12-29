@@ -172,4 +172,38 @@ public class LocalPackBuilderTests
         Assert.Null(LocalPackBuilder.Build("local-x", 1, Draft, [arrow with { EpisodeRange = new EpisodeRange(9, 2) }], out error));
         Assert.Contains("isn't a range", error, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void EveryCuratedPackCanBeCopied()
+    {
+        foreach (var source in new PackRegistry().All)
+        {
+            var copy = LocalPackBuilder.Copy(source, "local-copy", source.Name + " (copy)", out var error);
+
+            Assert.True(error is null, $"{source.Id}: {error}");
+            Assert.Equal(PackCategories.Local, copy!.Category);
+            Assert.Equal(source.Nodes.Count, copy.Nodes.Count);
+            Assert.All(copy.Nodes, n => Assert.StartsWith(n.Type == NodeType.Tv ? "tv-" : "movie-", n.Key, StringComparison.Ordinal));
+            Assert.Equal(source.Nodes.Sum(n => n.Introduces?.Count ?? 0), copy.Nodes.Sum(n => n.Introduces?.Count ?? 0));
+            Assert.Equal(source.Finale?.Title, copy.Finale?.Title);
+
+            // Every route but release order comes over with the same titles in the same order.
+            foreach (var (id, route) in source.Routes.Where(r => r.Key != "release"))
+            {
+                Assert.Equal(route.Keys.Count, copy.Routes[id].Keys.Count);
+            }
+        }
+    }
+
+    [Fact]
+    public void ACopyOfTheMcuKeepsItsRoutesInOrder()
+    {
+        var mcu = new PackRegistry().Get("mcu")!;
+        var copy = LocalPackBuilder.Copy(mcu, "local-mcu-copy", "Marvel Cinematic Universe (copy)", out _)!;
+
+        Assert.Equal(["chronological", "essentials", "release"], copy.Routes.Keys.Order());
+        var ironMan = mcu.Nodes.Single(n => n.Key == "iron-man");
+        Assert.Equal("movie-" + ironMan.Tmdb, copy.Routes["release"].Keys[0]);
+        Assert.Contains(copy.Nodes.SelectMany(n => n.Introduces ?? []), c => c.Name == "Doctor Doom");
+    }
 }

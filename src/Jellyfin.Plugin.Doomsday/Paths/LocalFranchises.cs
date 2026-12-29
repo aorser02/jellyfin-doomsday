@@ -89,6 +89,40 @@ public sealed class LocalFranchises
         return pack;
     }
 
+    /// <summary>Copies any franchise into one built on this server, for the admin to change as they like.</summary>
+    /// <param name="user">The admin copying it.</param>
+    /// <param name="id">The franchise to copy.</param>
+    /// <param name="error">Why it was refused.</param>
+    /// <returns>The copy, or null with <paramref name="error"/> set.</returns>
+    public PathPack? Copy(JellyfinUser user, string id, out string? error)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        if (_packs.Get(id) is not { } source)
+        {
+            error = "That franchise doesn't exist.";
+            return null;
+        }
+
+        const string Suffix = " (copy)";
+        var name = source.Name.Length + Suffix.Length > LocalPackBuilder.MaxNameLength
+            ? source.Name[..(LocalPackBuilder.MaxNameLength - Suffix.Length)].TrimEnd() + Suffix
+            : source.Name + Suffix;
+        var packId = LocalPackBuilder.NewId(name, i => _packs.Get(i) is not null);
+        if (LocalPackBuilder.Copy(source, packId, name, out error) is not { } pack)
+        {
+            return null;
+        }
+
+        _local.Set(pack);
+        if (_choices.Get(user.Id) is { } chosen)
+        {
+            _choices.Set(user.Id, [.. chosen, pack.Id]);
+        }
+
+        _logger.LogInformation("{User} copied the franchise {Source} to {Id}", user.Username, source.Id, pack.Id);
+        return pack;
+    }
+
     /// <summary>Deletes a franchise built on this server.</summary>
     /// <param name="id">Pack id.</param>
     /// <returns>True if there was one.</returns>
