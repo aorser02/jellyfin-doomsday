@@ -104,6 +104,12 @@ Click a title's name to rename it, say to give each part of *Doctor Who* its ser
 
 Franchises built here live in `local-franchises.json` in the plugin's data folder. Hand edits to that file show up without a restart.
 
+### New packs without a plugin update
+
+New and fixed franchises reach the [site](https://tjklint.com/jellyfin-doomsday/) as soon as they're merged. Admins can pick them up from the franchise picker with **Check for new packs**, without waiting for a plugin release. The next plugin update ships them anyway.
+
+**Import a pack** adds a pack file from a link or an upload: one someone shared, or one exported from another server with *Download it as a pack file*. It shows up as made on this server, so you can edit it, and a pack imported from a link is fetched again on every check.
+
 ## Develop
 
 Node 22+, Docker, and the .NET 10 SDK (or Docker).

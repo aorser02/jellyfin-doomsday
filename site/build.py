@@ -7,6 +7,7 @@ Everything comes from packs/*.json, so a new pack gets its own page on the next 
 site/build.sh runs this, then renders each franchise's social image from the og/*.html it writes.
 """
 import datetime
+import hashlib
 import html
 import json
 import pathlib
@@ -35,6 +36,19 @@ def load_packs():
     # Most popular first, as in the app's picker.
     packs.sort(key=lambda p: (-p.get("popularity", 0), p["name"]))
     return packs
+
+
+def write_pack_files(out, packs):
+    # The pack files themselves, so a server can pick up a new or fixed pack before the next plugin
+    # release (Check for new packs in the app). The index lists each file's SHA-256: a server whose
+    # copy differs downloads it, since pack versions aren't bumped on every edit.
+    (out / "packs").mkdir()
+    index = []
+    for p in sorted(packs, key=lambda p: p["id"]):
+        data = (ROOT / "packs" / f'{p["id"]}.json').read_bytes()
+        (out / "packs" / f'{p["id"]}.json').write_bytes(data)
+        index.append({"id": p["id"], "name": p["name"], "sha256": hashlib.sha256(data).hexdigest(), "file": f'{p["id"]}.json'})
+    (out / "packs" / "index.json").write_text(json.dumps({"packs": index}, ensure_ascii=False, indent=1) + "\n")
 
 
 def last_changed(path):
@@ -507,6 +521,7 @@ def main():
         (out / p["id"]).mkdir()
         (out / p["id"] / "index.html").write_text(franchise_page(p))
         (out / "og" / f'{p["id"]}.html').write_text(og_html(p))
+    write_pack_files(out, packs)
     (out / "llms.txt").write_text(llms_txt(packs))
     (out / "stats.json").write_text(stats_json(packs))
     (out / "sitemap.xml").write_text(sitemap(packs))

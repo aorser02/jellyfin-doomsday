@@ -31,6 +31,13 @@ public sealed record RemoteTitle(string Type, int Tmdb, string Title, int Year, 
 /// <summary>Builds franchises from the library and keeps them (see <see cref="LocalPacks"/>).</summary>
 public sealed class LocalFranchises
 {
+    private static readonly System.Text.Json.JsonSerializerOptions ImportJson = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+    };
+
     private readonly ILibraryManager _libraryManager;
     private readonly LocalPacks _local;
     private readonly PackRegistry _packs;
@@ -121,6 +128,81 @@ public sealed class LocalFranchises
 
         _logger.LogInformation("{User} copied the franchise {Source} to {Id}", user.Username, source.Id, pack.Id);
         return pack;
+    }
+
+    /// <summary>
+    /// Adds a pack file, say one shared by someone else or exported from another server, as a
+    /// franchise built on this server. Imported again from the same link, it replaces the earlier
+    /// import. An emblem this server doesn't have becomes Doomsday's mask.
+    /// </summary>
+    /// <param name="user">The admin importing it.</param>
+    /// <param name="data">The pack file.</param>
+    /// <param name="url">The link it came from, or null for an uploaded file.</param>
+    /// <param name="error">Why it was refused.</param>
+    /// <returns>The franchise, or null with <paramref name="error"/> set.</returns>
+    public PathPack? Import(JellyfinUser user, byte[] data, string? url, out string? error)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        ArgumentNullException.ThrowIfNull(data);
+        if (ReadImport(data, out error) is not { } source)
+        {
+            return null;
+        }
+
+        var existing = url is null ? null : _local.All.FirstOrDefault(p => p.Source?.Url == url);
+        var name = source.Name.Trim() is var n && n.Length > LocalPackBuilder.MaxNameLength ? n[..LocalPackBuilder.MaxNameLength].TrimEnd() : source.Name.Trim();
+        var packId = existing?.Id ?? LocalPackBuilder.NewId(name, i => _packs.Get(i) is not null);
+        if (LocalPackBuilder.Copy(source, packId, name, out error) is not { } pack)
+        {
+            error = $"That pack has a problem: {error}";
+            return null;
+        }
+
+        pack = pack with
+        {
+            Version = (existing?.Version ?? 0) + 1,
+            Source = new PackSource(url, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data)).ToLowerInvariant()),
+        };
+        _local.Set(pack);
+        if (existing is null && _choices.Get(user.Id) is { } chosen)
+        {
+            _choices.Set(user.Id, [.. chosen, pack.Id]);
+        }
+
+        _logger.LogInformation("{User} imported the franchise {Name} ({Id}) from {Source}", user.Username, pack.Name, pack.Id, url ?? "a file");
+        return pack;
+    }
+
+    /// <summary>Reads a pack file being imported; an emblem this server doesn't have becomes the mask.</summary>
+    /// <param name="data">The file.</param>
+    /// <param name="error">Why it isn't a pack.</param>
+    /// <returns>The pack as written, not yet checked, or null with <paramref name="error"/> set.</returns>
+    internal static PathPack? ReadImport(byte[] data, out string? error)
+    {
+        PathPack? source;
+        try
+        {
+            source = System.Text.Json.JsonSerializer.Deserialize<PathPack>(data, ImportJson);
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            error = $"That isn't a pack file: {ex.Message}";
+            return null;
+        }
+
+        if (source is null || string.IsNullOrWhiteSpace(source.Name) || source.Nodes is not { Count: > 0 } || source.Routes is not { Count: > 0 })
+        {
+            error = "That isn't a pack file: it needs a name, titles and routes.";
+            return null;
+        }
+
+        if (source.Theme is { } theme && !PackTheme.EmblemExists(theme.Emblem))
+        {
+            source = source with { Theme = theme with { Emblem = PackTheme.DefaultEmblem } };
+        }
+
+        error = null;
+        return source with { Source = null };
     }
 
     /// <summary>Deletes a franchise built on this server.</summary>

@@ -4,8 +4,9 @@ using System.Text.Json;
 namespace Jellyfin.Plugin.Doomsday.Packs;
 
 /// <summary>
-/// The path packs: the curated ones embedded in the plugin (from the repo's packs/ folder), plus any
-/// an admin built on this server (see <see cref="LocalPacks"/>).
+/// The path packs: the curated ones embedded in the plugin (from the repo's packs/ folder), or newer
+/// copies of them fetched from the site (see <see cref="PackUpdates"/>), plus any an admin built on
+/// this server (see <see cref="LocalPacks"/>).
 /// </summary>
 public sealed class PackRegistry
 {
@@ -19,6 +20,7 @@ public sealed class PackRegistry
 
     private readonly Dictionary<string, PathPack> _embedded;
     private readonly LocalPacks? _local;
+    private readonly PackUpdates? _updates;
 
     public PackRegistry()
         : this(typeof(PackRegistry).Assembly, null)
@@ -30,8 +32,14 @@ public sealed class PackRegistry
     {
     }
 
-    internal PackRegistry(Assembly assembly, LocalPacks? local = null)
+    public PackRegistry(LocalPacks local, PackUpdates updates)
+        : this(typeof(PackRegistry).Assembly, local, updates)
     {
+    }
+
+    internal PackRegistry(Assembly assembly, LocalPacks? local = null, PackUpdates? updates = null)
+    {
+        _updates = updates;
         _embedded = LoadEmbedded(assembly).ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
         _local = local;
     }
@@ -46,7 +54,7 @@ public sealed class PackRegistry
     /// <summary>Finds a pack by id.</summary>
     /// <param name="id">Pack id, e.g. "mcu".</param>
     /// <returns>The pack, or null.</returns>
-    public PathPack? Get(string id) => _embedded.GetValueOrDefault(id) ?? _local?.Get(id);
+    public PathPack? Get(string id) => _updates?.All.GetValueOrDefault(id) ?? _embedded.GetValueOrDefault(id) ?? _local?.Get(id);
 
     /// <summary>Whether a pack was built on this server rather than shipped with the plugin.</summary>
     /// <param name="id">Pack id.</param>
@@ -76,7 +84,16 @@ public sealed class PackRegistry
         Packs.Any(p => p.Finale?.Backdrop == file
             || p.Nodes.SelectMany(n => n.Introduces ?? []).Concat(p.Finale?.Introduces ?? []).Any(c => c.Image == file));
 
-    private IEnumerable<PathPack> Packs => _local is null ? _embedded.Values : _embedded.Values.Concat(_local.All);
+    private IEnumerable<PathPack> Packs
+    {
+        get
+        {
+            var curated = _updates?.All is { Count: > 0 } updates
+                ? _embedded.Values.Where(p => !updates.ContainsKey(p.Id)).Concat(updates.Values)
+                : _embedded.Values;
+            return _local is null ? curated : curated.Concat(_local.All);
+        }
+    }
 
     /// <summary>Parses and validates one pack.</summary>
     /// <param name="json">Pack JSON.</param>
