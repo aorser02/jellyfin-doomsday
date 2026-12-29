@@ -244,6 +244,21 @@
     phase = 'ready';
   }
 
+  /** Copies the open franchise into one built on this server and opens the builder on the copy. */
+  let copying = $state(false);
+  async function copyFranchise() {
+    if (!session || copying) return;
+    copying = true;
+    try {
+      const { Id } = await api.copyFranchise(session.token, packId);
+      await afterBuild(Id);
+      const copy = packs.find((p) => p.Id === Id);
+      if (copy) building = { pack: copy };
+    } finally {
+      copying = false;
+    }
+  }
+
   async function afterDelete() {
     const gone = building?.pack?.Id;
     building = null;
@@ -409,6 +424,12 @@
             <button class="btn compact" onclick={() => (building = { pack })} title="Change this franchise's titles, order, name or look">
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 14l1-4 8-8 3 3-8 8zM10 3l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
               Edit franchise
+            </button>
+          {/if}
+          {#if isAdmin}
+            <button class="btn compact" onclick={() => copyFranchise().catch(fail)} disabled={copying} title="Make your own copy of this franchise to change: titles, names, order and look">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+              {copying ? 'Copying…' : 'Make a copy'}
             </button>
           {/if}
           <SaveRoute token={session!.token} {packId} {routeId} owned={path.Progress.Owned} custom={path.Route.Custom === true} />

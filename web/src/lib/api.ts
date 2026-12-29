@@ -115,6 +115,9 @@ export const api = {
   /** Uploads an SVG, PNG or WebP icon for franchises; returns its emblem name. Admins only. */
   uploadEmblem: (token: string, file: File) =>
     request<{ Name: string }>('/Doomsday/api/admin/emblems', { token, method: 'POST', body: file, headers: { 'Content-Type': file.type } }),
+  /** Copies any franchise into a new one built on this server; returns the copy's id. Admins only. */
+  copyFranchise: (token: string, id: string) =>
+    request<{ Id: string }>(`/Doomsday/api/admin/franchises/${encodeURIComponent(id)}/copy`, { token, method: 'POST' }),
   deleteFranchise: (token: string, id: string) =>
     request<void>(`/Doomsday/api/admin/franchises/${encodeURIComponent(id)}`, { token, method: 'DELETE' }),
   syncCollection: (token: string, pack: string, route: string) =>

@@ -1006,9 +1006,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .rename {
+  /* Reads as the title until it's pointed at or clicked; beats the form's input styles above. */
+  input.rename {
     width: 100%;
     min-width: 0;
+    min-height: 0;
     padding: 1px 4px;
     margin: -1px -4px;
     border: 1px solid transparent;
@@ -1018,13 +1020,12 @@
     font: inherit;
     cursor: text;
   }
-  .rename:hover {
+  input.rename:hover {
     border-color: var(--line-strong);
   }
-  .rename:focus {
+  input.rename:focus {
     border-color: var(--c);
-    outline: none;
-    background: rgba(0, 0, 0, 0.25);
+    background: rgba(0, 0, 0, 0.3);
   }
   .m {
     font-size: 12px;
