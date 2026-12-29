@@ -40,9 +40,11 @@ public partial class DoomsdayController : ControllerBase
     private readonly WatchedElsewhere _marks;
     private readonly SeerrClient _seerr;
     private readonly LocalFranchises _local;
+    private readonly PackUpdates _updates;
 
-    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom, WatchedElsewhere marks, SeerrClient seerr, LocalFranchises local)
+    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom, WatchedElsewhere marks, SeerrClient seerr, LocalFranchises local, PackUpdates updates)
     {
+        _updates = updates;
         _local = local;
         _seerr = seerr;
         _custom = custom;
