@@ -86,6 +86,30 @@ public class LocalPackBuilderTests
     }
 
     [Fact]
+    public void ASaveKeepsWhatTheBuilderCantEdit()
+    {
+        var first = LocalPackBuilder.Build("local-x", 1, Draft, [Title(348, 1979), Title(679, 1986), Title(8077, 1992)], out _)!;
+        var existing = first with
+        {
+            Nodes = first.Nodes.Select(n => n.Tmdb == 348 ? n with { Introduces = [new PackCharacter("Ripley", "Sigourney Weaver")] } : n).ToList(),
+            Routes = new Dictionary<string, PathRoute>(first.Routes) { ["backwards"] = new() { Name = "Backwards", Keys = ["movie-8077", "movie-679", "movie-348"] } },
+            Finale = new PackFinale { Title = "Alien: Earth", Type = NodeType.Tv, ReleaseDate = new DateOnly(2025, 8, 12) },
+        };
+
+        // Alien 3 is taken out; the rest come back as the builder sends them, debuts and all.
+        var kept = existing.Nodes.Where(n => n.Tmdb != 8077).ToList();
+        var pack = LocalPackBuilder.Build("local-x", 2, Draft, kept, out var error, existing);
+
+        Assert.Null(error);
+        Assert.Equal(["release", "backwards"], pack!.Routes.Keys);
+        Assert.Equal(["movie-679", "movie-348"], pack.Routes["backwards"].Keys);
+        Assert.Equal("Ripley", Assert.Single(pack.Nodes[0].Introduces!).Name);
+        Assert.Equal("Alien: Earth", pack.Finale!.Title);
+        Assert.Equal(2, pack.Version);
+        Assert.Equal(PackCategories.Local, pack.Category);
+    }
+
+    [Fact]
     public void KeepsChaptersAndSeasons()
     {
         var pack = LocalPackBuilder.Build("local-x", 1, Draft,

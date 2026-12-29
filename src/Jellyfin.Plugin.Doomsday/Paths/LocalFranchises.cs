@@ -72,7 +72,7 @@ public sealed class LocalFranchises
         }
 
         var packId = existing?.Id ?? LocalPackBuilder.NewId(draft.Name ?? string.Empty, i => _packs.Get(i) is not null);
-        var pack = LocalPackBuilder.Build(packId, (existing?.Version ?? 0) + 1, draft, nodes, out error);
+        var pack = LocalPackBuilder.Build(packId, (existing?.Version ?? 0) + 1, draft, nodes, out error, existing);
         if (pack is null)
         {
             return null;
