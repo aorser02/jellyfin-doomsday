@@ -206,7 +206,7 @@
       if (!a) {
         // A copy of Home's own entry, so spacing and hover match the theme, with our icon and label.
         a = after ? after.cloneNode(true) : document.createElement('a');
-        a.className = 'navMenuOption doomsdayDrawerLink';
+        a.className = (after ? after.className.replace(/\b(navMenuOption-selected|lnkMediaFolder)\b/g, '') : 'navMenuOption') + ' doomsdayDrawerLink';
         a.removeAttribute('id');
         a.removeAttribute('data-itemid');
         a.innerHTML = '<span class="material-icons navMenuOptionIcon" aria-hidden="true">play_circle</span><span class="navMenuOptionText"></span>';
