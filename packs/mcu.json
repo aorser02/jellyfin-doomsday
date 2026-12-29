@@ -254,6 +254,12 @@
         "she-hulk", "ms-marvel", "the-marvels", "marvel-zombies", "secret-invasion", "echo",
         "daredevil-born-again-s1", "daredevil-born-again-s2", "wonder-man", "brave-new-world", "thunderbolts", "fantastic-four",
         "punisher-one-last-kill", "brand-new-day", "visionquest", "doomsday", "daredevil-born-again-s3"
+      ],
+      "chapters": [
+        { "title": "The Infinity Saga", "start": "captain-america-first-avenger" },
+        { "title": "After the Snap", "start": "wandavision" },
+        { "title": "The Multiverse Saga", "start": "quantumania" },
+        { "title": "The Road to Secret Wars", "start": "wonder-man" }
       ]
     },
     "narrative-core": {
@@ -270,6 +276,12 @@
         "ironheart", "shang-chi", "multiverse-of-madness", "agatha", "eternals", "she-hulk",
         "ms-marvel", "the-marvels", "wonder-man", "brave-new-world", "thunderbolts", "fantastic-four",
         "punisher-one-last-kill", "brand-new-day", "visionquest", "doomsday"
+      ],
+      "chapters": [
+        { "title": "The Infinity Saga", "start": "captain-america-first-avenger" },
+        { "title": "After the Snap", "start": "wandavision" },
+        { "title": "The Multiverse Saga", "start": "quantumania" },
+        { "title": "The Road to Secret Wars", "start": "wonder-man" }
       ]
     },
     "essentials": {
