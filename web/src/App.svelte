@@ -290,15 +290,24 @@
     selected = path.Nodes.find((n) => n.Key === key) ?? null;
   }
 
+<<<<<<< HEAD
   // Mark every unwatched title of a chapter watched, or clear the by-hand marks there.
   async function markChapter(nodes: NodeState[], watched: boolean) {
-    const targets = nodes.filter((n) => (watched ? n.Status !== 'watched' : n.MarkedWatched));
+    const targets = nodes.filter((n) => (watched ? n.Status !== 'watched' && !n.Optional : n.MarkedWatched));
     for (const n of targets) await api.setWatched(session!.token, packId, n.Key, watched);
     path = await api.route(session!.token, packId, routeId);
     if (selected) {
       const key = selected.Key;
       selected = path.Nodes.find((n) => n.Key === key) ?? null;
     }
+=======
+  // Mark a title optional (skipped by progress and next up) or put it back on the path.
+  async function markOptional(optional: boolean) {
+    const key = selected!.Key;
+    await api.setOptional(session!.token, packId, key, optional);
+    path = await api.route(session!.token, packId, routeId);
+    selected = path.Nodes.find((n) => n.Key === key) ?? null;
+>>>>>>> feat/optional-titles
   }
 
   // Seerr lookups for the open card, when the server has Seerr set up.
@@ -457,7 +466,7 @@
     {/if}
 
     {#if selected}
-      <NodeCard node={selected} onclose={() => (selected = null)} onmark={markWatched} {requests} />
+      <NodeCard node={selected} onclose={() => (selected = null)} onmark={markWatched} onoptional={markOptional} {requests} />
     {/if}
   {/if}
 </div>
