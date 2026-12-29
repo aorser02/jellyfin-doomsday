@@ -68,6 +68,17 @@ export interface PackSummary {
   Local?: boolean;
 }
 
+export interface VariantCopy {
+  ItemId: string;
+  /** "4K", "1080p", "720p" or "SD". */
+  Label: string;
+  Width: number;
+  /** Overall bitrate in megabits per second, when the library knows it. */
+  Mbps?: number | null;
+  InProgress?: boolean;
+  Played?: boolean;
+}
+
 export interface NodeState {
   Key: string;
   Title: string;
@@ -87,6 +98,8 @@ export interface NodeState {
   MarkedWatched?: boolean;
   /** The person marked it optional: listed, but left out of progress and next up. */
   Optional?: boolean;
+  /** Library copies of a film that exists more than once (e.g. 4K and 1080p), the preferred copy first. */
+  Copies?: VariantCopy[];
   Art?: { Backdrop: boolean; Logo: boolean };
   /** Characters who first appear in this title (curated in the pack). */
   Introduces?: Character[];
