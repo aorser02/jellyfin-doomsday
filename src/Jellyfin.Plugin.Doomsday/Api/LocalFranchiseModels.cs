@@ -17,3 +17,8 @@ public sealed record LocalFranchiseSaved(string Id);
 /// <summary>An uploaded icon.</summary>
 /// <param name="Name">Its emblem name, e.g. "upload-0123456789abcdef".</param>
 public sealed record EmblemUploaded(string Name);
+
+/// <summary>A pack file to import.</summary>
+/// <param name="Url">A link to the file.</param>
+/// <param name="Json">Or the file's text, when it's uploaded.</param>
+public sealed record PackImportRequest(string? Url, string? Json);

@@ -330,7 +330,7 @@
       }
       // A title already here goes by its key; its item, when known, dates a season by when it aired.
       const which = r.existing ? { Key: r.savedKey ?? r.key, ItemId: r.itemId } : r.remote ? { Remote: toRemote(r) } : { ItemId: r.itemId! };
-      return [{ ...which, Group: group, Seasons: r.seasons, EpisodeRange: r.episodeRange }];
+      return [{ ...which, Group: group, Seasons: r.seasons, EpisodeRange: r.episodeRange, Title: r.title.trim() || undefined }];
     });
   }
 
@@ -545,7 +545,7 @@
               <span class="num">{numbers[i]}</span>
               {#if t.itemId}<img src={posterUrl(t.itemId, 80)} alt="" loading="lazy" />{:else if t.posterUrl}<img src={t.posterUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />{:else if t.existing}<img src={lockedPosterUrl(t.type, t.tmdb)} alt="" loading="lazy" />{:else}<span class="ph"></span>{/if}
               <span class="what">
-                <span class="t">{t.title}</span>
+                <input class="t rename" bind:value={t.title} maxlength="120" aria-label="Title name" title="Click to rename, say to a serial’s own name" draggable="false" ondragstart={(e) => e.preventDefault()} />
                 <span class="m">
                   {t.type === 'tv' ? 'Show' : 'Movie'}{t.year ? ` · ${t.year}` : ''}
                   {#if t.remote || (t.existing && !t.itemId)}<span class="missing">· Not in your library</span>{/if}
@@ -1005,6 +1005,27 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* Reads as the title until it's pointed at or clicked; beats the form's input styles above. */
+  input.rename {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 1px 4px;
+    margin: -1px -4px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: text;
+  }
+  input.rename:hover {
+    border-color: var(--line-strong);
+  }
+  input.rename:focus {
+    border-color: var(--c);
+    background: rgba(0, 0, 0, 0.3);
   }
   .m {
     font-size: 12px;

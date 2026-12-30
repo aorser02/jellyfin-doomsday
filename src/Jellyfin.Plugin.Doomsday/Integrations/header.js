@@ -291,16 +291,22 @@
     var onPage = inApp() && location.hash.indexOf('pageUrl=/Doomsday/') !== -1;
     var current = stored(PACK_KEY);
     var packActive = false;
-    Array.prototype.forEach.call(group.children, function (a, i) {
+    // Only our own buttons: other plugins (Jellyfin Enhanced's tray) can end up inside the group,
+    // and counting their elements would shift every index past the end of BUTTONS.
+    var own = Array.prototype.filter.call(group.children, function (el) {
+      return el.classList.contains('doomsdayHeaderButton');
+    });
+    own.forEach(function (a, i) {
       var b = BUTTONS[i];
+      if (!b) return;
       a.href = href(b);
       var active = onPage && !!b.pack && b.pack === current;
       packActive = packActive || active;
       a.classList.toggle('active', active);
     });
     // The main button lights up when the page is open on a franchise without its own button.
-    Array.prototype.forEach.call(group.children, function (a, i) {
-      if (!BUTTONS[i].pack) a.classList.toggle('active', onPage && !packActive);
+    own.forEach(function (a, i) {
+      if (BUTTONS[i] && !BUTTONS[i].pack) a.classList.toggle('active', onPage && !packActive);
     });
   }
 

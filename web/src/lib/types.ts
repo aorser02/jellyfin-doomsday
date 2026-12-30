@@ -171,7 +171,7 @@ export interface LocalFranchise {
   Accent: string;
   Emblem: string;
   /** In order: a library item to add, or a title the franchise already has, by key. */
-  Titles: (({ ItemId: string } | { Key: string; ItemId?: string } | { Remote: RemoteTitle }) & { Group?: string; Seasons?: number[]; EpisodeRange?: EpisodeRange })[];
+  Titles: (({ ItemId: string } | { Key: string; ItemId?: string } | { Remote: RemoteTitle }) & { Group?: string; Seasons?: number[]; EpisodeRange?: EpisodeRange; Title?: string })[];
 }
 
 /** A movie or show found on TMDB rather than in the library, for a franchise being built. */

@@ -100,6 +100,16 @@ A show can cover chosen seasons, and **Split after** cuts a season at any episod
 
 <img src="docs/media/split-season.jpg" alt="Building an Arrowverse franchise: Arrow season 3 and The Flash season 1 each split at episode 8 and interleaved" width="100%">
 
+Click a title's name to rename it, say to give each part of *Doctor Who* its serial's name. To start from a premade franchise instead, open it and choose **Make a copy**: the copy keeps its routes, debuts and finale, and you can change anything in it.
+
+Franchises built here live in `local-franchises.json` in the plugin's data folder. Hand edits to that file show up without a restart.
+
+### New packs without a plugin update
+
+New and fixed franchises reach the [site](https://tjklint.com/jellyfin-doomsday/) as soon as they're merged. Admins can pick them up from the franchise picker with **Check for new packs**, without waiting for a plugin release. The next plugin update ships them anyway.
+
+**Import a pack** adds a pack file from a link or an upload: one someone shared, or one exported from another server with *Download it as a pack file*. It shows up as made on this server, so you can edit it, and a pack imported from a link is fetched again on every check.
+
 ## Develop
 
 Node 22+, Docker, and the .NET 10 SDK (or Docker).

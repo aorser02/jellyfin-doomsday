@@ -283,6 +283,40 @@
     phase = 'ready';
   }
 
+  /** Fetches new and changed packs, then shows them in the picker. */
+  async function checkPacks(): Promise<string> {
+    const token = session!.token;
+    const r = await api.checkPacks(token);
+    packs = await api.packs(token);
+    const said = [
+      r.Added.length ? `Added ${r.Added.join(', ')}.` : '',
+      r.Updated.length ? `Updated ${r.Updated.join(', ')}.` : '',
+      r.Failed.length ? `Couldn’t get ${r.Failed.join(', ')}.` : '',
+    ].filter(Boolean);
+    return said.length ? said.join(' ') : 'Every pack is up to date.';
+  }
+
+  /** Imports a pack file and opens it, like a franchise just built. */
+  async function importPack(from: { Url?: string; Json?: string }) {
+    const { Id } = await api.importPack(session!.token, from);
+    await afterBuild(Id);
+  }
+
+  /** Copies the open franchise into one built on this server and opens the builder on the copy. */
+  let copying = $state(false);
+  async function copyFranchise() {
+    if (!session || copying) return;
+    copying = true;
+    try {
+      const { Id } = await api.copyFranchise(session.token, packId);
+      await afterBuild(Id);
+      const copy = packs.find((p) => p.Id === Id);
+      if (copy) building = { pack: copy };
+    } finally {
+      copying = false;
+    }
+  }
+
   async function afterDelete() {
     const gone = building?.pack?.Id;
     building = null;
@@ -429,6 +463,8 @@
       onsave={saveChoice}
       oncancel={editing ? () => (editing = false) : undefined}
       onbuild={isAdmin ? () => (building = { pack: null }) : undefined}
+      oncheck={isAdmin ? checkPacks : undefined}
+      onimport={isAdmin ? importPack : undefined}
     />
   {:else if phase === 'loading' || !path || !pack}
     <section class="message" aria-busy="true">
@@ -520,6 +556,12 @@
               <button class:active={variant === 'regular'} aria-pressed={variant === 'regular'} onclick={() => pickVariant('regular')}>Regular</button>
               <button class:active={variant === '4k'} aria-pressed={variant === '4k'} onclick={() => pickVariant('4k')}>4K</button>
             </div>
+          {/if}
+          {#if isAdmin}
+            <button class="btn compact" onclick={() => copyFranchise().catch(fail)} disabled={copying} title="Make your own copy of this franchise to change: titles, names, order and look">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+              {copying ? 'Copying…' : 'Make a copy'}
+            </button>
           {/if}
           <SaveRoute token={session!.token} {packId} {routeId} owned={path.Progress.Owned} custom={path.Route.Custom === true} />
         </div>

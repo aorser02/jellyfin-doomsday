@@ -49,6 +49,20 @@ public sealed class LocalPacksTests : IDisposable
     }
 
     [Fact]
+    public void AHandEditShowsWithoutARestart()
+    {
+        var store = new LocalPacks(NullLogger<LocalPacks>.Instance, File);
+        store.Set(Pack());
+        Assert.Equal("Alien", store.Get("local-alien")!.Nodes[0].Title);
+
+        // Someone edits the file by hand, say to give a title its own name.
+        System.IO.File.WriteAllText(File, System.IO.File.ReadAllText(File).Replace("\"Title\":\"Alien\"", "\"Title\":\"Alien (Director's Cut)\"", StringComparison.Ordinal));
+        System.IO.File.SetLastWriteTimeUtc(File, DateTime.UtcNow.AddMinutes(1));
+
+        Assert.Equal("Alien (Director's Cut)", store.Get("local-alien")!.Nodes[0].Title);
+    }
+
+    [Fact]
     public void SetReplacesAndRemoveDeletes()
     {
         var store = new LocalPacks(NullLogger<LocalPacks>.Instance, File);

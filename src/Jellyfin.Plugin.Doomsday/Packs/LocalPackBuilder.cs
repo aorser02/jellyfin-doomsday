@@ -34,6 +34,9 @@ public static class LocalPackBuilder
     /// <summary>The longest chapter name allowed.</summary>
     public const int MaxGroupLength = 40;
 
+    /// <summary>The longest name a title can be given.</summary>
+    public const int MaxTitleLength = 120;
+
     /// <summary>The key a title gets: stable across edits, so people's own orders and marks survive.</summary>
     /// <param name="type">Movie or TV.</param>
     /// <param name="tmdb">TMDB id.</param>
@@ -51,8 +54,10 @@ public static class LocalPackBuilder
     /// <param name="draft">Name and look.</param>
     /// <param name="titles">Titles in the admin's order; repeats are dropped.</param>
     /// <param name="error">Why it was refused.</param>
+    /// <param name="existing">The pack being replaced, if any: what the builder can't edit (debuts, the finale,
+    /// other routes) carries over from it, with routes keeping only the titles still in the franchise.</param>
     /// <returns>The pack, or null with <paramref name="error"/> set.</returns>
-    public static PathPack? Build(string id, int version, LocalPackDraft draft, IReadOnlyList<PathNode> titles, out string? error)
+    public static PathPack? Build(string id, int version, LocalPackDraft draft, IReadOnlyList<PathNode> titles, out string? error, PathPack? existing = null)
     {
         ArgumentNullException.ThrowIfNull(draft);
         ArgumentNullException.ThrowIfNull(titles);
@@ -70,6 +75,7 @@ public static class LocalPackBuilder
             : shortName?.Length > MaxShortNameLength ? $"Keep the short name to {MaxShortNameLength} characters."
             : nodes.Count == 0 ? "Add at least one title."
             : nodes.Count > MaxTitles ? $"A franchise can hold up to {MaxTitles} titles."
+            : nodes.FirstOrDefault(n => n.Title.Length > MaxTitleLength) is { } longTitle ? $"Keep title names to {MaxTitleLength} characters ('{longTitle.Title[..30]}…')."
             : nodes.FirstOrDefault(n => n.Group?.Length > MaxGroupLength) is { } longGroup ? $"Keep chapter names to {MaxGroupLength} characters ('{longGroup.Group}')."
             : nodes.FirstOrDefault(n => n.Seasons is not null && n.Type != NodeType.Tv) is { } movie ? $"'{movie.Title}' is a movie; only shows have seasons."
             : nodes.FirstOrDefault(n => n.Seasons?.Any(x => x < 0) == true) is { } badSeason ? $"'{badSeason.Title}' has a season number below zero."
@@ -92,17 +98,23 @@ public static class LocalPackBuilder
 
         routes[ReleaseRoute] = new PathRoute { Name = "Release order", Keys = release };
 
-        var pack = new PathPack
+        // Routes the builder doesn't make (say a copied pack's chronological order) keep their order,
+        // minus any title that's gone; one left with nothing is dropped.
+        var present = order.ToHashSet(StringComparer.Ordinal);
+        foreach (var (routeId, route) in existing?.Routes ?? new Dictionary<string, PathRoute>())
         {
-            Id = id,
-            Name = name,
-            ShortName = shortName,
-            Version = version,
-            Category = PackCategories.Local,
-            Theme = new PackTheme(draft.Accent?.Trim() ?? string.Empty, emblem),
-            Nodes = nodes,
-            Routes = routes,
-        };
+            var kept = route.Keys.Where(present.Contains).Distinct(StringComparer.Ordinal).ToList();
+            if (routeId is not (OrderRoute or ReleaseRoute) && kept.Count > 0)
+            {
+                routes[routeId] = route with { Keys = kept };
+            }
+        }
+
+        var theme = new PackTheme(draft.Accent?.Trim() ?? string.Empty, emblem);
+        var pack = existing is null
+            ? new PathPack { Id = id, Name = name, Version = version, Nodes = nodes, Routes = routes }
+            : existing with { Id = id, Name = name, Version = version, Nodes = nodes, Routes = routes };
+        pack = pack with { ShortName = shortName, Category = PackCategories.Local, Theme = theme };
 
         var problems = PackValidator.Validate(pack);
         error = problems.Count == 0 ? null : string.Join("; ", problems);
@@ -110,16 +122,46 @@ public static class LocalPackBuilder
     }
 
     /// <summary>
-    /// Keeps what a franchise built here can set on a title: its chapter (trimmed, blank means none)
+    /// Tidies what a franchise built here can set on a title: its chapter (trimmed, blank means none)
     /// and, for a show, which seasons (sorted, once each; none means all) and which episodes of one
-    /// season (from episode 1 to the end means all of it). Debuts and the rest are dropped.
+    /// season (from episode 1 to the end means all of it). Debuts a title already had are kept.
     /// </summary>
-    private static PathNode Tidy(PathNode t)
+    internal static PathNode Tidy(PathNode t)
     {
         var seasons = t.Seasons is { Count: > 0 } s ? s.Distinct().Order().ToList() : null;
         var group = string.IsNullOrWhiteSpace(t.Group) ? null : t.Group.Trim();
         var episodes = t.EpisodeRange is { From: <= 1, To: null } ? null : t.EpisodeRange;
-        return t with { Key = Key(t.Type, t.Tmdb, seasons, episodes), Seasons = seasons, EpisodeRange = episodes, Group = group, Introduces = null };
+        return t with { Key = Key(t.Type, t.Tmdb, seasons, episodes), Seasons = seasons, EpisodeRange = episodes, Group = group };
+    }
+
+    /// <summary>
+    /// A copy of any pack as one built on this server, to change as the admin likes: its titles keyed
+    /// the way the builder keys them, its first route as the order, and its other routes, debuts and
+    /// finale kept.
+    /// </summary>
+    /// <param name="source">The pack to copy.</param>
+    /// <param name="id">The copy's id, starting with <see cref="LocalPacks.IdPrefix"/>.</param>
+    /// <param name="name">The copy's name.</param>
+    /// <param name="error">Why it can't be copied.</param>
+    /// <returns>The copy, or null with <paramref name="error"/> set.</returns>
+    public static PathPack? Copy(PathPack source, string id, string name, out string? error)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        var keys = source.Nodes.ToDictionary(n => n.Key, n => Tidy(n).Key, StringComparer.Ordinal);
+        var nodes = source.Nodes.Select(n => n with { Key = keys[n.Key] }).ToList();
+        var byKey = nodes.GroupBy(n => n.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+
+        // The first route is the order to edit; titles on no route go at the end.
+        var first = source.Routes.Values.FirstOrDefault()?.Keys.Select(k => keys.GetValueOrDefault(k)).OfType<string>() ?? [];
+        var ordered = first.Concat(nodes.Select(n => n.Key)).Distinct(StringComparer.Ordinal).Select(k => byKey[k]).ToList();
+        var routes = source.Routes.ToDictionary(
+            r => r.Key,
+            r => r.Value with { Keys = r.Value.Keys.Select(k => keys.GetValueOrDefault(k)).OfType<string>().Distinct(StringComparer.Ordinal).ToList() },
+            StringComparer.Ordinal);
+
+        var theme = source.Theme ?? PackTheme.Default;
+        var draft = new LocalPackDraft(name, source.ShortName, theme.Accent, theme.Emblem);
+        return Build(id, 1, draft, ordered, out error, source with { Routes = routes });
     }
 
     /// <summary>Makes an id for a new franchise from its name, unique among existing packs.</summary>

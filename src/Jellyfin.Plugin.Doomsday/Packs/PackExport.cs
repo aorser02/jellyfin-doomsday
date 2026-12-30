@@ -43,6 +43,7 @@ public static class PackExport
         {
             Id = id,
             Version = 1,
+            Source = null,
             Category = PackCategories.Other,
             Popularity = 50,
             // An uploaded icon only exists on this server; the pack file falls back to the mask.

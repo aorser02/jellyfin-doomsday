@@ -13,6 +13,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
         serviceCollection.AddSingleton<LocalPacks>();
+        serviceCollection.AddSingleton<PackUpdates>();
         serviceCollection.AddSingleton<PackRegistry>();
         serviceCollection.AddSingleton<LocalFranchises>();
         serviceCollection.AddSingleton<PathStateService>();

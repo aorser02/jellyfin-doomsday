@@ -42,12 +42,14 @@ public partial class DoomsdayController : ControllerBase
     private readonly VariantPrefs _variants;
     private readonly SeerrClient _seerr;
     private readonly LocalFranchises _local;
+    private readonly PackUpdates _updates;
     private readonly LastRoutes _lastRoutes;
     private readonly HomePrefs _homePrefs;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, (DateTime At, List<HomeCard> Cards)> _homeCache = new();
 
-    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom, WatchedElsewhere marks, OptionalTitles optional, VariantPrefs variants, SeerrClient seerr, LocalFranchises local, LastRoutes lastRoutes, HomePrefs homePrefs)
+    public DoomsdayController(IUserManager userManager, PathStateService paths, PlaylistService playlists, CollectionService collections, ArtworkCache artwork, PackRegistry packs, PackChoices choices, CustomRoutes custom, WatchedElsewhere marks, OptionalTitles optional, VariantPrefs variants, SeerrClient seerr, LocalFranchises local, LastRoutes lastRoutes, HomePrefs homePrefs, PackUpdates updates)
     {
+        _updates = updates;
         _lastRoutes = lastRoutes;
         _homePrefs = homePrefs;
         _local = local;
