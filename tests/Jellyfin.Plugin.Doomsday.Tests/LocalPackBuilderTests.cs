@@ -201,7 +201,7 @@ public class LocalPackBuilderTests
         var mcu = new PackRegistry().Get("mcu")!;
         var copy = LocalPackBuilder.Copy(mcu, "local-mcu-copy", "Marvel Cinematic Universe (copy)", out _)!;
 
-        Assert.Equal(["chronological", "essentials", "release"], copy.Routes.Keys.Order());
+        Assert.Equal(["chronological", "essentials", "narrative", "narrative-core", "release"], copy.Routes.Keys.Order());
         var ironMan = mcu.Nodes.Single(n => n.Key == "iron-man");
         Assert.Equal("movie-" + ironMan.Tmdb, copy.Routes["release"].Keys[0]);
         Assert.Contains(copy.Nodes.SelectMany(n => n.Introduces ?? []), c => c.Name == "Doctor Doom");
